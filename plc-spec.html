@@ -11,11 +11,11 @@
 [data-theme=dark]{--bar:#10151F;--nav:#182233;--blue:#1565A8;--item:#1F324C;--bg:#1C1C1C;--white:#262626;--gray:#3D3D3D;--line:#585858;--text:#F2F2F2;--def:#8FB4FF;--sel:#5B5320;--seltx:#fff;--ok:#54B981;--bad:#FF6B6B}
 *{box-sizing:border-box;font-weight:400}
 html,body{margin:0;height:100%}
-body{font:14px/1.4 var(--font);color:var(--text);background:var(--bar);overflow:hidden}
+body{font:17px/1.4 var(--font);color:var(--text);background:var(--bar);overflow:hidden}
 #app{display:flex;flex-direction:column;height:100vh}
 .title{display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--white);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.title h1{font-size:15px;margin:0;flex:1;min-width:200px}
-button,input,select{font:14px var(--font);color:var(--text);background:var(--white);border:1px solid var(--line);border-radius:3px;height:30px;padding:0 10px}
+.title h1{font-size:18px;margin:0;flex:1;min-width:200px}
+button,input,select{font:17px var(--font);color:var(--text);background:var(--white);border:1px solid var(--line);border-radius:3px;height:36px;padding:0 10px}
 button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 button:hover{border-color:var(--blue)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
@@ -23,10 +23,10 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .work{flex:1;display:flex;gap:4px;padding:4px;min-height:0}
 .pane{display:flex;flex-direction:column;min-height:0;background:var(--white)}
 .ph{background:var(--blue);color:#fff;padding:3px 8px;flex:none}
-#nav{width:170px;flex:none;background:var(--nav);color:var(--navtx)}
+#nav{width:190px;flex:none;background:var(--nav);color:var(--navtx)}
 #nav select{margin:6px}
 .tree{overflow:auto;padding:4px 0;flex:1}
-.tree button{display:flex;width:100%;justify-content:flex-start;background:none;border:0;border-radius:0;color:inherit;height:27px;text-align:left;min-height:27px;height:auto}
+.tree button{display:flex;width:100%;justify-content:flex-start;background:none;border:0;border-radius:0;color:inherit;height:33px;text-align:left;min-height:33px;height:auto}
 .tree button:hover{outline:1px solid var(--blue)}
 .tree button.on{background:var(--sel);color:var(--seltx)}
 .tree .l1{padding-left:24px}.tree .l2{padding-left:44px}
@@ -37,13 +37,13 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .tabs button.on{background:var(--sel);color:var(--seltx)}
 .view{flex:1;display:flex;min-height:0;background:var(--bg)}
 .view.hide,.hide{display:none!important}
-#list{width:230px;flex:none;border-right:4px solid var(--bg)}
+#list{width:250px;flex:none;border-right:4px solid var(--bg)}
 #list input{margin:6px}
 #list .tree{border:1px solid var(--line);margin:0 6px 6px}
 .main{flex:1;min-width:0}
 .gridwrap{flex:3;overflow:auto;background:var(--gray)}
 table{border-collapse:collapse;width:100%;background:var(--white)}
-th,td{border:1px solid var(--line);height:30px;padding:2px 8px;text-align:left;overflow-wrap:anywhere}
+th,td{border:1px solid var(--line);height:36px;padding:2px 8px;text-align:left;overflow-wrap:anywhere}
 th{background:var(--bg);text-align:center;position:sticky;top:0;z-index:2}
 th i{position:absolute;right:0;top:0;width:7px;height:100%;cursor:col-resize}
 #grid{table-layout:fixed}
@@ -51,35 +51,35 @@ th i{position:absolute;right:0;top:0;width:7px;height:100%;cursor:col-resize}
 #grid tr.g td{background:var(--item)}
 #grid tr.on td.k{background:var(--blue);color:#fff;font-style:italic}
 #grid td.v{padding:0}
-#grid td.v>input,#grid td.v>select{width:100%;border:0;border-radius:0;height:29px;padding:0 8px;background:transparent}
+#grid td.v>input,#grid td.v>select{width:100%;border:0;border-radius:0;height:35px;padding:0 8px;background:transparent}
 #grid td.v>select option{background:var(--white)}
 #grid td.v .def{color:var(--def)}
 #grid td.v span{display:block;padding:0 8px}
 #grid td.ro{background:var(--gray)}
 .num{display:flex;align-items:center}
-.num input{width:90px!important;border:0;background:transparent;height:29px;padding:0 0 0 8px}
+.num input{width:90px!important;border:0;background:transparent;height:35px;padding:0 0 0 8px}
 .d1{padding-left:24px!important}.d2{padding-left:44px!important}
 #exp{flex:2;border-top:4px solid var(--bg);min-height:110px}
 #expbody{overflow:auto;padding:6px 10px;white-space:pre-line;background:var(--bg);flex:1}
 .btns{display:flex;gap:8px;padding:6px;background:var(--bg);flex-wrap:wrap}
 .btns .sp{flex:1}
-#out{height:92px;flex:none;border-top:4px solid var(--nav)}
+#out{height:76px;flex:none;border-top:4px solid var(--nav)}
 #outbody{overflow:auto;padding:4px 10px;flex:1}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 #spec{display:block;overflow:auto;padding:8px;background:var(--white)}
-#spec h2{font-size:14px;margin:12px 0 4px;background:var(--blue);color:#fff;padding:3px 8px}
+#spec h2{font-size:17px;margin:12px 0 4px;background:var(--blue);color:#fff;padding:3px 8px}
 #spec h2:first-child{margin-top:0}
 #spec td,#spec th{text-align:center}
 #spec th{top:-8px}
 #spec tr.sel td{background:var(--sel);color:var(--seltx)}
 @media(max-width:1000px){.view{flex-wrap:wrap;overflow:auto}#map{width:100%}.main{min-height:520px}}
 @media(max-width:760px){body{overflow:auto}#app{height:auto}.work,.view{flex-direction:column}#nav,#list,#map{width:100%}.gridwrap{min-height:320px}}
-#map{width:290px;flex:none;border-left:4px solid var(--bg)}
-#mapbody{overflow:auto;padding:8px;font-size:13px;flex:1}
+#map{width:340px;flex:none;border-left:4px solid var(--bg)}
+#mapbody{overflow:auto;padding:8px;font-size:16px;flex:1}
 #grid tr.err td{background:#FFD1D1;color:#8A0010}
 #grid tr.err td.v *{color:#8A0010}
-.map{display:grid;grid-template-columns:48px 1fr 62px;border-bottom:1px solid var(--line);padding-bottom:12px}
-.map div{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid #555;min-height:54px;color:#111}
+.map{display:grid;grid-template-columns:62px 1fr 86px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.map div{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid #555;min-height:62px;color:#111}
 .map .n{border:0;justify-content:flex-end;color:var(--text)}
 .sumline{display:flex;justify-content:space-between}
 .st{width:15px;height:15px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font:normal 11px/1 var(--font);color:#fff;background:#14863C}
@@ -90,14 +90,14 @@ th i{position:absolute;right:0;top:0;width:7px;height:100%;cursor:col-resize}
 .bub::before{content:"";position:absolute;top:-8px;left:30px;width:12px;height:12px;background:var(--white);border-left:2px solid var(--bad);border-top:2px solid var(--bad);transform:rotate(45deg)}
 .bub p{margin:0 0 6px}.bub .bt{color:var(--bad)}
 .bub .fix{display:flex;gap:6px;flex-wrap:wrap}
-.bub .fix button{border-color:#14863C;background:#14863C;color:#fff;height:auto;min-height:30px}
-.bub .x{position:absolute;right:4px;top:4px;width:28px;height:28px;padding:0;border:0}
-#dgrid{font-size:13px;table-layout:fixed;min-width:640px}
-#dgrid th,#dgrid td{padding:0 6px;height:30px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bub .fix button{border-color:#14863C;background:#14863C;color:#fff;height:auto;min-height:36px}
+.bub .x{position:absolute;right:4px;top:4px;width:28px;height:34px;padding:0;border:0}
+#dgrid{font-size:16px;table-layout:fixed;min-width:640px}
+#dgrid th,#dgrid td{padding:0 6px;height:36px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dgrid th{text-align:center;position:static}
 #dgrid td.k{background:var(--item)}#dgrid td.ro{background:var(--gray)}#dgrid td.r{text-align:right}
 #dgrid td.in{padding:0}
-#dgrid td input,#dgrid td button{width:100%;height:29px;border:0;border-radius:0;background:transparent;padding:0 6px;font-size:13px}
+#dgrid td input,#dgrid td button{width:100%;height:35px;border:0;border-radius:0;background:transparent;padding:0 6px;font-size:16px}
 #dgrid td button{justify-content:flex-start;white-space:nowrap;overflow:hidden}
 #dgrid .pts input{text-align:right}
 #dgrid .def,#dgrid .def *{color:var(--def)}
@@ -105,20 +105,20 @@ th i{position:absolute;right:0;top:0;width:7px;height:100%;cursor:col-resize}
 #dgrid tr.sum td.bad{background:#FFD1D1;color:#8A0010}
 #dgrid td.bad{background:#FFD1D1;color:#8A0010}
 #dbub{padding:12px 10px 8px}#dbub:empty{display:none}
-#grid td.v>button{width:100%;height:29px;border:0;border-radius:0;justify-content:flex-start;padding:0 8px;background:transparent}
+#grid td.v>button{width:100%;height:35px;border:0;border-radius:0;justify-content:flex-start;padding:0 8px;background:transparent}
 dialog{width:min(600px,96vw);max-height:92vh;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--text);box-shadow:0 14px 28px rgba(0,0,0,.35)}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(0,0,0,.35)}
-.dh{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;font-size:15px}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;font-size:18px}
 .dh button{border:0;width:32px;padding:0}.dh button:hover{background:#c42b1c;color:#fff}
 .ltabs{display:flex;gap:2px;padding:0 10px}
 .ltabs button.on{background:#FFA500;color:#111}
 .lwrap{height:300px;overflow:auto;margin:0 10px;border:1px solid var(--line);flex:none}
-#ltb td,#ltb th{height:28px;padding:0 6px;font-size:13px}
-#ltb td.in{padding:0}#ltb input,#ltb select{width:100%;border:0;border-radius:0;height:27px;font-size:13px;padding:0 6px}
+#ltb td,#ltb th{height:34px;padding:0 6px;font-size:16px}
+#ltb td.in{padding:0}#ltb input,#ltb select{width:100%;border:0;border-radius:0;height:33px;font-size:16px;padding:0 6px}
 #ltb td.ro{background:var(--gray)}#ltb tr.err td{background:#FFD1D1;color:#8A0010}#ltb tr.err input,#ltb tr.err select{color:#8A0010;background:#FFD1D1}
-#lmsg{padding:6px 12px;color:var(--bad);min-height:28px;font-size:13px}
-#lexp{margin:0 10px;background:var(--bg);padding:6px 8px;white-space:pre-line;font-size:13px;overflow:auto;min-height:60px}
+#lmsg{padding:6px 12px;color:var(--bad);min-height:34px;font-size:16px}
+#lexp{margin:0 10px;background:var(--bg);padding:6px 8px;white-space:pre-line;font-size:16px;overflow:auto;min-height:60px}
 .dbtn{display:flex;justify-content:flex-end;gap:10px;padding:8px 12px}.dbtn button{width:120px}
 </style>
 </head>
@@ -158,7 +158,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         </div>
       </div>
       <div class="pane main">
-        <div class="ph" style="display:flex;justify-content:space-between;align-items:center">Setting Item<button id="maptg" class="hide" style="height:22px;font-size:13px"></button></div>
+        <div class="ph" style="display:flex;justify-content:space-between;align-items:center">Setting Item<button id="maptg" class="hide" style="height:28px;font-size:16px"></button></div>
         <div class="gridwrap"><div id="dbub"></div><table id="dgrid" class="hide"></table><table id="grid"><colgroup><col id="c1" style="width:45%"><col></colgroup><thead><tr><th>Item<i id="split"></i></th><th>Setting</th></tr></thead><tbody></tbody></table></div>
         <div class="pane" id="exp"><div class="ph">Explanation</div><div id="expbody"></div></div>
         <div class="btns"><button id="check">Check</button><button id="restore">Restore the Default Settings</button><span class="sp"></span><button id="apply">Apply</button></div>
@@ -228,7 +228,7 @@ function latchText(n,sym){const a=S.latch[n].filter(r=>r.dev===sym);if(a.length)
   if(sym==='ZR'&&n===2&&pointsOf('ZR'))return['0 to '+(pointsOf('ZR')-1),false];return['No Setting',true]}
 function devGrid(){
   const def=devDefs(S.cpu),lp=locPts(),a=count(S.pts),l=count(lp),ro='<td class="ro"></td>';
-  let h='<colgroup><col style="width:21%"><col style="width:7%"><col style="width:8%"><col style="width:13%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th rowspan="2">Item</th><th rowspan="2">Symbol</th><th colspan="2">Device</th><th colspan="3">Local Device</th><th rowspan="2">Latch (1)</th><th rowspan="2">Latch (2)</th></tr><tr><th>Points</th><th>Range</th><th>Start</th><th>End</th><th>Points</th></tr></thead><tbody>';
+  let h='<colgroup><col style="width:19%"><col style="width:9%"><col style="width:8%"><col style="width:13%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th rowspan="2">Item</th><th rowspan="2">Symbol</th><th colspan="2">Device</th><th colspan="3">Local Device</th><th rowspan="2">Latch (1)</th><th rowspan="2">Latch (2)</th></tr><tr><th>Points</th><th>Range</th><th>Start</th><th>End</th><th>Points</th></tr></thead><tbody>';
   for(const[sym,name,base,loc,l1,l2]of DV){
     const n=pointsOf(sym),fix=['X','Y','ZR'].includes(sym),lc=S.loc[sym]||['',''],badL=S.loc[sym]&&!rangeOK(sym,lc[0],lc[1]);
     h+=`<tr data-d="${sym}"><td class="k" title="${name}">${name}</td><td class="k">${sym}</td>`;
@@ -311,7 +311,7 @@ function cell(k){
 function grid(){
   const isDev=page==='dev';$('#grid').classList.toggle('hide',isDev);$('#dgrid').classList.toggle('hide',!isDev);$('#maptg').classList.toggle('hide',!isDev);
   $('#map').classList.toggle('hide',isDev&&!showMap);$('#maptg').textContent=showMap?'메모리 그림 숨기기':'메모리 그림 보기';
-  $('#exp').style.flex=isDev?'0 0 130px':'';if(isDev){devGrid();$$('#items [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===page));return}
+  $('#exp').style.flex=isDev?'0 0 112px':'';if(isDev){devGrid();$$('#items [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===page));return}
   $('#dbub').innerHTML='';
   $('#grid tbody').innerHTML=G[page].map(r=>r.length===1?`<tr class="g"><td colspan="2">⊟ ${r[0]}</td></tr>`:`<tr data-r="${r[0]}" class="${r[0]===row?'on':''}"><td class="k d${r[2]}">${r[1]}</td>${cell(r[0])}</tr>`).join('');
   $$('#items [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===page));
@@ -420,7 +420,7 @@ const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 
 function theme(t){document.documentElement.dataset.theme=t;$('#th').innerHTML=t==='dark'?SUN:MOON;save('theme',t)}
 $('#th').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 let z=load('zoom',100);
-function zoom(v){z=Math.min(150,Math.max(80,v));$('#app').style.zoom=z/100;$('#app').style.height=(10000/z)+'vh';$('#z0').textContent=z+'%';save('zoom',z)}
+function zoom(v){z=Math.min(150,Math.max(80,v));$('#app').style.zoom=z/100;$$('dialog').forEach(x=>x.style.zoom=z/100);$('#app').style.height=(10000/z)+'vh';$('#z0').textContent=z+'%';save('zoom',z)}
 $('#zm').onclick=()=>zoom(z-10);$('#zp').onclick=()=>zoom(z+10);$('#z0').onclick=()=>zoom(100);
 $('#man').onclick=()=>{const u='https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082488eng/sh082488engf.pdf';if(!window.open(u,'plcmanual','popup,width=1000,height=800'))window.open(u,'_blank')};
 const sp=$('#split'),c1=$('#c1');if(load('col',0))c1.style.width=load('col',0)+'px';
