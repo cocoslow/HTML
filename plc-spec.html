@@ -1,0 +1,168 @@
+<!doctype html>
+<!-- 배포 주소: https://cocoslow.github.io/HTML/plc-spec.html -->
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLC 사양정리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{--font:"Pretendard Variable",Pretendard,"Segoe UI","Malgun Gothic",sans-serif;--accent:#107C41;--accent-soft:#E6F4EA;--head:#0E6B39;--bg:#fff;--sub:#F5F5F5;--surface:#fff;--border:#C4C4C4;--strong:#616161;--text:#1F1F1F;--text-sub:#444;--danger:#C50F1F;--warn:#BC4B09;--ok:#0E700E}
+[data-theme=dark]{--accent:#54B981;--accent-soft:#1E3A2B;--bg:#141414;--sub:#1C1C1C;--surface:#232323;--border:#555;--strong:#9A9A9A;--text:#fff;--text-sub:#D0D0D0;--danger:#FF6B6B;--warn:#F0B44C;--ok:#54B981}
+*{box-sizing:border-box;font-weight:400}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--font)}
+header{position:sticky;top:0;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 16px;background:var(--sub);border-bottom:1px solid var(--border)}
+h1{font-size:16px;margin:0 8px 0 0}
+.sp{flex:1}
+button,input,select{font:14px var(--font);height:32px;color:var(--text);background:var(--surface);border:1px solid var(--strong);border-radius:6px;padding:0 10px}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--head);color:#fff;border-color:var(--head)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:1100px;margin:0 auto;padding:8px 16px 40px}
+section{margin-bottom:10px}
+.sh{position:sticky;top:var(--top,49px);z-index:4;width:100%;justify-content:flex-start;background:var(--sub);font-size:15px;border-radius:4px}
+.sb{padding-top:6px}
+section.closed .sb{display:none}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.calc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.calc input{width:90px}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:auto;border-left:1px solid var(--border);border-top:1px solid var(--border)}
+th,td{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:4px 8px;text-align:center;height:31px;overflow-wrap:anywhere}
+th{position:sticky;top:var(--top2,81px);z-index:3;background:var(--head);color:#fff;user-select:none}
+th.pick{background:#0A4A27;box-shadow:inset 0 -3px 0 #9be3bb}
+th i{position:absolute;right:0;top:0;width:7px;height:100%;cursor:col-resize}
+td.l{text-align:left}
+tbody tr.sel td{background:var(--accent-soft)}
+tbody tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+.note{color:var(--text-sub);font-size:13px;margin:6px 0 0}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--danger)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>PLC 사양정리 (iQ-R)</h1>
+  <input id="q" type="search" placeholder="검색: ZR, R04, 카세트" aria-label="검색">
+  <span class="sp"></span>
+  <button id="closeAll" title="모두 접기" aria-label="모두 접기"><svg viewBox="0 0 24 24"><path d="M6 4l6 6 6-6M6 20l6-6 6 6"/></svg></button>
+  <button id="openAll" title="모두 펼치기" aria-label="모두 펼치기"><svg viewBox="0 0 24 24"><path d="M6 10l6-6 6 6M6 14l6 6 6-6"/></svg></button>
+  <button id="zm" title="글자 작게" aria-label="글자 작게">−</button>
+  <button id="z0" title="100%로">100%</button>
+  <button id="zp" title="글자 크게" aria-label="글자 크게">+</button>
+  <button id="th" title="밝게/어둡게" aria-label="밝게/어둡게"></button>
+  <button id="man" title="미쓰비시 CPU 모듈 사용자 매뉴얼 (SH-082488ENG)">매뉴얼</button>
+</header>
+<main>
+<section data-k="calc"><button class="sh">ZR 용량 계산 (파일 레지스터)</button><div class="sb">
+  <div class="chips" id="chips"></div>
+  <div class="calc"><label for="cap">쓸 용량 (Capacity)</label><input id="cap" type="number" min="1" step="1"><span>K Word</span></div>
+  <table id="res"><thead><tr><th>항목</th><th>결과</th></tr></thead><tbody></tbody></table>
+  <p class="note">Capacity ≤ 파일 저장 영역 ≤ CPU 한계. 1K = 1,024점.</p>
+</div></section>
+<section data-k="perf"><button class="sh">CPU 시리즈별 기본 성능</button><div class="sb"><table id="perf"></table>
+  <p class="note">일반 CPU 기준. 프로세스·안전 CPU는 제외. R04EN~R120EN은 같은 번호의 CPU와 같은 값.</p></div></section>
+<section data-k="zr"><button class="sh">ZR 파일 레지스터 최대 용량 (K Word, SRAM 카세트별)</button><div class="sb"><table id="zr"></table>
+  <p class="note">기본 = 메모리 영역을 안 건드렸을 때. 최대 = 라벨 등 다른 영역을 줄였을 때.</p></div></section>
+<section data-k="area"><button class="sh">디바이스/라벨 메모리 영역 기본값 (K Word)</button><div class="sb"><table id="area"></table></div></section>
+<section data-k="how"><button class="sh">ZR 설정 순서 (GX Works3)</button><div class="sb"><table id="how"></table></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('plcspec_'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('plcspec_'+k,JSON.stringify(v))}catch{}};
+// name, 프로그램, LD, 데이터메모리, SD, [디바이스,라벨,래치라벨,파일저장], 최대, 카세트[1,2,4,8,16MB]
+const C=[
+['R00','10K','31.3ns','1.5MB','없음',[30,30,2,64],96,null],
+['R01','15K','31.3ns','1.5MB','가능',[30,30,2,64],96,null],
+['R02','20K','3.92ns','1.5MB','가능',[30,30,2,64],96,null],
+['R04','40K','0.98ns','2MB','가능',[40,30,2,128],160,[672,1184,2208,4256,8352]],
+['R08','80K','0.98ns','5MB','가능',[40,40,2,512],544,[1056,1568,2592,4640,8736]],
+['R16','160K','0.98ns','10MB','가능',[40,50,2,768],800,[1312,1824,2848,4896,8992]],
+['R32','320K','0.98ns','20MB','가능',[40,90,4,1024],1088,[1600,2112,3136,5184,9280]],
+['R120','1200K','0.98ns','40MB','가능',[40,110,4,1536],1600,[2112,2624,3648,5696,9792]]];
+const MB=[1,2,4,8,16];
+function fill(id,head,rows,cpu=true){$('#'+id).innerHTML='<thead><tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+rows.map((r,i)=>`<tr${cpu?` data-cpu="${C[i][0]}"`:''}>`+r.map(v=>`<td>${v}</td>`).join('')+'</tr>').join('')+'</tbody>'}
+fill('perf',['CPU','프로그램 용량(스텝)','LD 처리속도','데이터 메모리','SD 카드'],C.map(c=>c.slice(0,5)));
+fill('zr',['CPU','기본','최대(카세트 없음)',...MB.map(m=>m+'MB 카세트')],C.map(c=>[c[0],c[5][3],c[6],...(c[7]||MB.map(()=>'장착 불가'))]));
+fill('area',['CPU','디바이스','라벨','래치 라벨','파일 저장','합계'],C.map(c=>[c[0],...c[5],c[5].reduce((a,b)=>a+b)]));
+fill('how',['순서','위치','할 일'],[
+['1','CPU Parameter → File Setting → File Register Setting','Use Common File Register in All Programs 선택'],
+['2','Capacity','K Word 단위로 입력 (파일 저장 영역 이하)'],
+['3','CPU Parameter → Memory/Device Setting → Device/Label Memory Area Setting','기본값보다 클 때만 File Storage Area Capacity를 늘림'],
+['4','Apply → Convert(F4)','파라미터 적용 후 변환'],
+['5','Online → Write to PLC','파라미터와 파일 레지스터를 체크해서 쓰기'],
+['6','PLC','리셋 또는 전원 재투입'],
+['주의','운전 중인 설비','영역이나 용량을 바꾸기 전에 ZR 값 백업']],false);
+$$('#how td:nth-child(2),#how td:nth-child(3)').forEach(t=>t.className='l');
+
+let cpu=load('cpu','R02'),cap=load('cap',50);
+$('#chips').innerHTML=C.map(c=>`<button data-c="${c[0]}">${c[0]}</button>`).join('');
+$('#cap').value=cap;
+function calc(){
+  const c=C.find(x=>x[0]===cpu)||C[2],def=c[5][3],max=c[6],n=Math.floor(+$('#cap').value);
+  $$('#chips button').forEach(b=>{b.classList.toggle('on',b.dataset.c===c[0]);b.setAttribute('aria-pressed',b.dataset.c===c[0])});
+  $$('tr[data-cpu]').forEach(r=>r.classList.toggle('sel',r.dataset.cpu===c[0]));
+  let range='-',verdict='용량을 1 이상으로 입력',cls='';
+  if(n>=1){
+    range=`ZR0 ~ ZR${(n*1024-1).toLocaleString('en-US',{useGrouping:false})} (${(n*1024).toLocaleString()}점)`;
+    if(n<=def){verdict='✓ 가능. Capacity만 입력하면 됨';cls='ok'}
+    else if(n<=max){verdict=`△ 파일 저장 영역을 ${n}K로 늘려야 함. 다른 영역에서 ${n-def}K를 줄임`;cls='warn'}
+    else{const i=c[7]?c[7].findIndex(v=>n<=v):-1;
+      if(i<0){verdict='✕ 이 CPU로는 불가';cls='bad';range='-'}
+      else{verdict=`△ ${MB[i]}MB 이상 SRAM 카세트 필요. 파일 저장 영역도 늘려야 함`;cls='warn'}}
+  }
+  $('#res tbody').innerHTML=[['선택 CPU',c[0]],['기본 파일 저장 영역',def+'K'],['카세트 없이 최대',max+'K'],['사용 범위',range],['판정',`<span class="${cls}">${verdict}</span>`]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  search();
+}
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(b){cpu=b.dataset.c;save('cpu',cpu);calc()}};
+$('#cap').oninput=()=>{save('cap',+$('#cap').value);calc()};
+
+const closed=new Set(load('closed',[]));
+function acc(){$$('section').forEach(s=>{const c=closed.has(s.dataset.k)&&!$('#q').value.trim();s.classList.toggle('closed',c);s.firstElementChild.setAttribute('aria-expanded',!c)});save('closed',[...closed])}
+$$('.sh').forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.k;closed.has(k)?closed.delete(k):closed.add(k);acc()});
+$('#closeAll').onclick=()=>{$$('section').forEach(s=>closed.add(s.dataset.k));acc()};
+$('#openAll').onclick=()=>{closed.clear();acc()};
+function search(){
+  const q=$('#q').value.trim().toLowerCase();
+  $$('section').forEach(s=>{
+    const all=!q||s.firstElementChild.textContent.toLowerCase().includes(q);let hit=all;
+    s.querySelectorAll('tbody tr').forEach(r=>{const m=all||r.textContent.toLowerCase().includes(q)||s.querySelector('thead').textContent.toLowerCase().includes(q);r.classList.toggle('hide',!m);if(m)hit=true});
+    s.classList.toggle('hide',!hit);
+  });
+  acc();
+}
+$('#q').oninput=search;
+
+const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"/></svg>',MOON='<svg viewBox="0 0 24 24"><path d="M20 15A8.500 8.500 0 019 4a8.500 8.500 0 1011 11z"/></svg>';
+function theme(t){document.documentElement.dataset.theme=t;$('#th').innerHTML=t==='dark'?SUN:MOON;save('theme',t)}
+$('#th').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+let z=load('zoom',100);
+function zoom(v){z=Math.min(160,Math.max(70,v));document.body.style.zoom=z/100;$('#z0').textContent=z+'%';save('zoom',z);tops()}
+function tops(){const h=$('header').offsetHeight;document.documentElement.style.setProperty('--top',h+'px');document.documentElement.style.setProperty('--top2',(h+32)+'px')}
+$('#zm').onclick=()=>zoom(z-10);$('#zp').onclick=()=>zoom(z+10);$('#z0').onclick=()=>zoom(100);
+addEventListener('resize',tops);
+$('#man').onclick=()=>{const u='https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082488eng/sh082488engf.pdf';if(!window.open(u,'plcmanual','popup,width=1000,height=800'))window.open(u,'_blank')};
+
+// 열 폭: 경계 끌기, 두 번 누르면 맞춤, Ctrl+클릭으로 여러 열 선택
+const W=load('w',{});
+$$('table').forEach(t=>{
+  const ths=[...t.querySelectorAll('th')];
+  const put=(i,w)=>{const k=t.id+i;if(w){ths[i].style.width=w+'px';W[k]=w}else{ths[i].style.width='';delete W[k]}save('w',W)};
+  const group=i=>ths[i].classList.contains('pick')?ths.map((h,j)=>h.classList.contains('pick')?j:-1).filter(j=>j>=0):[i];
+  ths.forEach((h,i)=>{
+    if(W[t.id+i])h.style.width=W[t.id+i]+'px';
+    h.title='Ctrl+클릭: 여러 열 선택 / 오른쪽 경계 끌기: 폭 조절 / 두 번 클릭: 자동 맞춤';
+    h.onclick=e=>{if(e.ctrlKey||e.metaKey)h.classList.toggle('pick')};
+    const g=document.createElement('i');h.appendChild(g);
+    g.onpointerdown=e=>{e.preventDefault();const x=e.clientX,w=h.offsetWidth,ids=group(i);g.setPointerCapture(e.pointerId);
+      g.onpointermove=ev=>ids.forEach(j=>put(j,Math.max(40,Math.round(w+(ev.clientX-x)/(z/100)))));
+      g.onpointerup=()=>g.onpointermove=null};
+    g.ondblclick=e=>{e.stopPropagation();group(i).forEach(j=>put(j,0))};
+  });
+});
+theme(load('theme','dark'));zoom(z);calc();
+</script>
+</body>
+</html>
