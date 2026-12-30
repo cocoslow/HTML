@@ -251,7 +251,7 @@ function devGuide(){
   const tot=S.dev+S.lab+S.lat+S.fsa,max2=info()[7]+CAS[S.cas];
   const e=devErrors().concat(tot>max2?[`영역 합계가 ${tot-max2}K 초과함. Device/Label Memory Area Setting에서 다른 칸을 줄여야 함.`]:[],S.use===USE[2]&&S.cap>S.fsa?[`ZR ${S.cap}K가 파일 저장 영역 ${S.fsa}K보다 큼.`]:[]);if(!e.length)return;
   const t=count(S.pts).total,need=Math.ceil(t/K),over=t>S.dev*K;
-  const how=over?`Points를 줄이거나, Device Area Capacity를 ${need}K 이상으로 늘림. 늘릴 때는 전체 합계도 확인.`:'빨간 칸의 범위나 설정값을 고침.';
+  const how=over?`Points를 줄이거나, Device Area Capacity를 ${need}K 이상으로 늘림. 늘릴 때는 전체 합계도 확인.`:e[0].startsWith('ZR ')?'File Register Setting의 Capacity를 줄이거나, Device/Label Memory Area Setting의 File Storage Area Capacity를 늘림.':e[0].startsWith('영역 합계')?'파일 저장 영역이나 라벨 영역 등을 줄임.':'빨간 칸의 범위나 설정값을 고침.';
   $('#dbub').innerHTML=`<div class="bub" role="alert"><p class="bt">✕ ${esc(e[0])}</p><p>${how}</p><div class="fix">${over?`<button id="devfix">Device Area를 ${need}K로 늘리기</button>`:''}</div></div>`;
   const b=$('#devfix');if(b){b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>{S.dev=need;document.activeElement?.blur();all()}}
 }
