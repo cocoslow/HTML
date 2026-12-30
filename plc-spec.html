@@ -82,6 +82,9 @@ th i{position:absolute;right:0;top:0;width:7px;height:100%;cursor:col-resize}
 .map div{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid #555;min-height:54px;color:#111}
 .map .n{border:0;justify-content:flex-end;color:var(--text)}
 .sumline{display:flex;justify-content:space-between}
+.st{width:15px;height:15px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font:normal 11px/1 var(--font);color:#fff;background:#14863C}
+.st::before{content:"✓"}
+.st.no{background:#D0121F}.st.no::before{content:"✕"}
 </style>
 </head>
 <body>
@@ -112,10 +115,10 @@ th i{position:absolute;right:0;top:0;width:7px;height:100%;cursor:col-resize}
         <div class="ph">Setting Item List</div>
         <input id="q" type="search" placeholder="Input the Setting Item to Search" aria-label="설정 항목 검색">
         <div class="tree" id="items">
-          <button><span class="ex">−</span>File Setting</button>
-          <button class="l1" data-p="file">File Register Setting</button>
-          <button><span class="ex">−</span>Memory/Device Setting</button>
-          <button class="l1" data-p="mem">Device/Label Memory Area Setting</button>
+          <button><span class="ex">−</span><i class="st" data-s="file"></i>File Setting</button>
+          <button class="l1" data-p="file"><i class="st" data-s="file"></i>File Register Setting</button>
+          <button><span class="ex">−</span><i class="st" data-s="mem"></i>Memory/Device Setting</button>
+          <button class="l1" data-p="mem"><i class="st" data-s="mem"></i><span>Device/Label Memory Area Setting</span></button>
         </div>
       </div>
       <div class="pane main">
@@ -192,6 +195,8 @@ function live(){
   diagram();
   const bad=S.use===USE[2]&&S.cap>S.fsa,over=S.dev+S.lab+S.lat+S.fsa>info()[7]+CAS[S.cas];
   $$('#grid tr[data-r]').forEach(r=>r.classList.toggle('err',(bad&&(r.dataset.r==='cap'||r.dataset.r==='fsa'))||(over&&r.dataset.r==='sum')||(r.dataset.r==='fsa'&&S.fsa>info()[6]+CAS[S.cas])));
+  const err={file:bad,mem:over||S.fsa>info()[6]+CAS[S.cas]};
+  $$('.st').forEach(i=>{const n=err[i.dataset.s];i.classList.toggle('no',n);i.title=n?'에러':'정상';i.setAttribute('aria-label',i.title)});
   check();save('s',S);
 }
 function all(){grid();explain();title();spec();live()}
