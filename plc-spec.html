@@ -73,6 +73,18 @@ th i{position:absolute;right:0;top:0;width:7px;height:100%;cursor:col-resize}
 #spec th{top:-8px}
 #spec tr.sel td{background:var(--sel);color:var(--seltx)}
 @media(max-width:760px){body{overflow:auto}#app{height:auto}.work,.view{flex-direction:column}#nav,#list{width:100%}.gridwrap{min-height:320px}}
+#grid td.v>button{width:100%;height:29px;border:0;border-radius:0;justify-content:flex-start;padding:0 8px;background:transparent}
+dialog{width:min(580px,94vw);max-height:94vh;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--text);box-shadow:0 14px 28px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 16px;font-size:16px}
+.db{padding:4px 16px 14px}
+.map{display:grid;grid-template-columns:95px 255px 1fr;border-bottom:1px solid var(--line);padding-bottom:12px}
+.map div{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid #555;min-height:58px;color:#111}
+.map .n{border:0;justify-content:flex-end;color:var(--text)}
+.sumline{display:flex;justify-content:space-between}
+fieldset{border:1px solid var(--line);margin:10px 0}
+.dc{display:flex;justify-content:flex-end}
+.dc button{width:170px}
 </style>
 </head>
 <body>
@@ -121,6 +133,10 @@ th i{position:absolute;right:0;top:0;width:7px;height:100%;cursor:col-resize}
   </div>
 </div>
 </div>
+<dialog id="dlg" aria-labelledby="dlgt">
+  <div class="dh"><span id="dlgt">Device/Label Memory Configuration</span><button id="dlgx" title="닫기" aria-label="닫기">✕</button></div>
+  <div class="db"><div id="dlgbody"></div><div class="dc"><button id="dlgclose">Close</button></div></div>
+</dialog>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('plcspec2_'+k))??d}catch{return d}};
@@ -146,10 +162,11 @@ const zr=n=>n>=1?`ZR0 ~ ZR${n*1024-1}`:'-';
 
 const G={file:[
  ['File Register Setting'],['use','Use Or Not Setting',1],['cap','Capacity',2],['file','File Name',2],['range','사용 범위 (자동 계산)',2]],
-mem:[['Device/Label Memory Area Setting'],['cas','Extended SRAM Cassette',1],['dev','Device Area Capacity',1],['lab','Label Area Capacity',1],['lat','Latch Label Area Capacity',1],['fsa','File Storage Area Capacity',1],['sum','합계 / 전체 (자동 계산)',1]]};
+mem:[['Device/Label Memory Area Setting'],['cas','Extended SRAM Cassette',1],['dev','Device Area Capacity',1],['lab','Label Area Capacity',1],['lat','Latch Label Area Capacity',1],['fsa','File Storage Area Capacity',1],['conf','Device/Label Memory Configuration Confirmation',1],['sum','합계 / 전체 (자동 계산)',1]]};
 
 function cell(k){
   const d=defs(S.cpu);
+  if(k==='conf')return'<td class="v"><button type="button" id="confbtn" data-k="conf">&lt;Confirmation&gt;</button></td>';
   if(k==='use')return`<td class="v"><select data-k="use" class="${S.use===d.use?'':''}">${USE.map(u=>`<option${u===S.use?' selected':''}>${u}</option>`).join('')}</select></td>`;
   if(k==='range')return`<td class="v ro"><span>${S.use===USE[2]?zr(S.cap):'-'}</span></td>`;
   if(k==='sum'){const s=S.dev+S.lab+S.lat+S.fsa,t=info()[7]+CAS[S.cas];return`<td class="v ro"><span class="${s>t?'bad':''}">${s} K / ${t} K Word${s>t?' (초과)':` (남음 ${t-s} K)`}</span></td>`}
@@ -174,6 +191,7 @@ function explain(){
   lab:`글로벌, 로컬 라벨이 쓰는 칸. ${c[0]} 기본값 ${c[5][1]}K.\n라벨을 쓰는 프로그램은 0으로 줄이면 안 됨.`,
   lat:`래치로 지정한 라벨이 쓰는 칸. ${c[0]} 기본값 ${c[5][2]}K.`,
   fsa:`파일 레지스터가 들어가는 칸. ${c[0]} 기본값 ${c[5][3]}K, 최대 ${max}K.\n기본보다 늘리면 다른 칸을 줄여야 할 수 있음.`,
+  conf:`Display the configuration of each area.\n<Confirmation>을 누르면 각 영역이 차지하는 크기를 그림으로 보여줌.`,
   sum:`네 칸의 합. 전체 ${c[7]+cs}K를 넘으면 안 됨. 남는 용량은 로컬 디바이스 영역이 됨.`};
   $('#expbody').textContent=T[row];
 }
@@ -186,6 +204,19 @@ $('#grid tbody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)
   // 다시 그려도 Tab 이동이 끊기지 않게 한 박자 늦춤
   setTimeout(()=>{const f=document.activeElement?.dataset?.k;all();if(f)$(`#grid [data-k="${f}"]`)?.focus();out('값을 바꿈. Check로 확인.')})});
 function out(t,cls=''){$('#outbody').innerHTML=`<div class="${cls}">${t}</div>`}
+function confirmDlg(){
+  const t=info()[7]+CAS[S.cas],use=S.dev+S.lab+S.lat+S.fsa,n=v=>`<div class="n">${v}K Word</div>`,box=(c,st,txt)=>`<div style="background:${c};grid-column:${st}">${txt}</div>`;
+  $('#dlgbody').innerHTML='<div class="map">'+box('#FFD1D1','1 / 3','Device Area')+n(S.dev)
+   +'<div style="background:#FFFF9C;grid-column:1;grid-row:2 / 4">Label<br>Area</div>'+box('#CCF266','2','Label Area')+n(S.lab)
+   +box('#B3ECFC','2','Latch Label Area')+n(S.lat)+box('#EFC58F','1 / 3','File Storage Area')+n(S.fsa)+'</div>'
+   +`<div class="sumline"><span>Use Volume (*1)</span><span class="${use>t?'bad':''}">${use}K Word</span></div><div class="sumline"><span>Total Capacity (*2)</span><span>${t}K Word</span></div>`
+   +(use>t?`<p class="bad">✕ 전체 용량을 ${use-t}K Word 초과함.</p>`:'')
+   +'<p>(*1) The differences with the total capacity of CPU memory (remaining capacity) is assigned to the local device area.</p><p>(*2) Include the capacity of the extended SRAM cassette.</p>'
+   +`<fieldset><legend>Extension SRAM Cassette Information</legend><div class="sumline"><span>Extended SRAM Cassette</span><span>${S.cas}M Byte</span></div></fieldset>`;
+  $('#dlg').showModal();$('#dlgclose').focus();
+}
+$('#grid tbody').addEventListener('click',e=>{if(e.target.closest('#confbtn'))confirmDlg()});
+$('#dlgx').onclick=$('#dlgclose').onclick=()=>$('#dlg').close();
 function errors(){
   const c=info(),cs=CAS[S.cas],max=c[6]+cs,t=c[7]+cs,e=[],s=S.dev+S.lab+S.lat+S.fsa;
   if(S.use===USE[2]){if(S.cap<1)e.push('Capacity는 1K 이상이어야 함.');if(S.cap>S.fsa)e.push(`Capacity ${S.cap}K가 File Storage Area ${S.fsa}K보다 큼.`+(S.cap<=max?' Device/Label Memory Area Setting에서 파일 저장 영역을 늘려야 함.':` ${c[0]} 최대는 ${max}K임.`))}
