@@ -176,7 +176,7 @@ function explain(){
   const c=info(),cs=CAS[S.cas],max=c[6]+cs;
   const T={
   use:`파일 레지스터를 쓸지 정함.\nUse Common File Register in All Programs: 모든 프로그램이 같은 ZR을 씀.`,
-  cap:`파일 레지스터(ZR)를 몇 K Word 쓸지 정함. 1K = 1,024점.\n\n[지킬 순서]  Capacity ≤ File Storage Area ≤ CPU 한계\n[현재]  ${S.cap}K ≤ ${S.fsa}K ≤ ${max}K  (${c[0]}${cs?', '+S.cas+'MB 카세트':''})\n\n파일 저장 영역 안에서 바꾸는 것은 D, M, 라벨에 영향 없음.`,
+  cap:`파일 레지스터(ZR)를 몇 K Word 쓸지 정함. 1K = 1,024점.\n\n[지킬 순서]  Capacity ≤ File Storage Area ≤ CPU 한계\n[현재]  ${S.cap}K ${S.cap>S.fsa?'> (✕ 초과)':'≤'} ${S.fsa}K ${S.fsa>max?'> (✕ 초과)':'≤'} ${max}K  (${c[0]}${cs?', '+S.cas+'MB 카세트':''})\n\n파일 저장 영역 안에서 바꾸는 것은 D, M, 라벨에 영향 없음.`,
   file:`파일 레지스터 파일의 이름. 장치 번호와는 상관없음.`,
   range:`Capacity로 쓸 수 있는 ZR 번호. 마지막 번호를 넘겨 접근하면 에러 남.\n이 줄은 WORKS3에는 없는 보조 계산임.`,
   cas:`확장 SRAM 카세트를 꽂으면 전체 메모리가 늘어남. 1MB = 512K Word.\nR00, R01, R02는 장착할 수 없음.`,
