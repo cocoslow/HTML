@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141414">
+<title>알람 조회</title>
+<style>
+html,body{margin:0;height:100%;background:#141414;color:#D0D0D0;font:400 14px/1.5 Pretendard,"Segoe UI","Malgun Gothic",sans-serif;overflow:hidden}
+#wait{position:fixed;top:50%;left:0;right:0;text-align:center;padding:0 16px}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0}
+iframe.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="wait" role="status">알람표를 불러오는 중입니다.</div>
+<iframe id="app" title="알람 조회" allow="clipboard-write"></iframe>
+<script>
+// 앱스크립트 화면을 그대로 넣어 보여주는 껍데기. 내용은 구글 시트와 앱스크립트에서 고침
+var app = document.getElementById('app'), wait = document.getElementById('wait');
+app.onload = function () { app.className = 'on'; wait.hidden = true; };
+app.src = 'https://script.google.com/macros/s/AKfycbxid3b6KFwHl62vF4ah5twBtYxJHiVfXGezcSsaiI0gGQQMJEkFAfB9uBrY8dU0y2iN/exec' + location.search;
+setTimeout(function () { if (!app.className) wait.textContent = '연결이 늦어지고 있습니다. 인터넷을 확인하고 새로고침하세요.'; }, 20000);
+</script>
+</body>
+</html>
