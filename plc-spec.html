@@ -92,6 +92,34 @@ th i{position:absolute;right:0;top:0;width:7px;height:100%;cursor:col-resize}
 .bub .fix{display:flex;gap:6px;flex-wrap:wrap}
 .bub .fix button{border-color:#14863C;background:#14863C;color:#fff;height:auto;min-height:30px}
 .bub .x{position:absolute;right:4px;top:4px;width:28px;height:28px;padding:0;border:0}
+#dgrid{font-size:13px;table-layout:fixed;min-width:640px}
+#dgrid th,#dgrid td{padding:0 6px;height:30px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dgrid th{text-align:center;position:static}
+#dgrid td.k{background:var(--item)}#dgrid td.ro{background:var(--gray)}#dgrid td.r{text-align:right}
+#dgrid td.in{padding:0}
+#dgrid td input,#dgrid td button{width:100%;height:29px;border:0;border-radius:0;background:transparent;padding:0 6px;font-size:13px}
+#dgrid td button{justify-content:flex-start;white-space:nowrap;overflow:hidden}
+#dgrid .pts input{text-align:right}
+#dgrid .def,#dgrid .def *{color:var(--def)}
+#dgrid tr.sum td{background:var(--gray);text-align:right}
+#dgrid tr.sum td.bad{background:#FFD1D1;color:#8A0010}
+#dgrid td.bad{background:#FFD1D1;color:#8A0010}
+#dbub{padding:12px 10px 8px}#dbub:empty{display:none}
+#grid td.v>button{width:100%;height:29px;border:0;border-radius:0;justify-content:flex-start;padding:0 8px;background:transparent}
+dialog{width:min(600px,96vw);max-height:92vh;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--text);box-shadow:0 14px 28px rgba(0,0,0,.35)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;font-size:15px}
+.dh button{border:0;width:32px;padding:0}.dh button:hover{background:#c42b1c;color:#fff}
+.ltabs{display:flex;gap:2px;padding:0 10px}
+.ltabs button.on{background:#FFA500;color:#111}
+.lwrap{height:300px;overflow:auto;margin:0 10px;border:1px solid var(--line);flex:none}
+#ltb td,#ltb th{height:28px;padding:0 6px;font-size:13px}
+#ltb td.in{padding:0}#ltb input,#ltb select{width:100%;border:0;border-radius:0;height:27px;font-size:13px;padding:0 6px}
+#ltb td.ro{background:var(--gray)}#ltb tr.err td{background:#FFD1D1;color:#8A0010}#ltb tr.err input,#ltb tr.err select{color:#8A0010;background:#FFD1D1}
+#lmsg{padding:6px 12px;color:var(--bad);min-height:28px;font-size:13px}
+#lexp{margin:0 10px;background:var(--bg);padding:6px 8px;white-space:pre-line;font-size:13px;overflow:auto;min-height:60px}
+.dbtn{display:flex;justify-content:flex-end;gap:10px;padding:8px 12px}.dbtn button{width:120px}
 </style>
 </head>
 <body>
@@ -126,11 +154,12 @@ th i{position:absolute;right:0;top:0;width:7px;height:100%;cursor:col-resize}
           <button class="l1" data-p="file"><i class="st" data-s="file"></i>File Register Setting</button>
           <button><span class="ex">−</span><i class="st" data-s="mem"></i>Memory/Device Setting</button>
           <button class="l1" data-p="mem"><i class="st" data-s="mem"></i><span>Device/Label Memory Area Setting</span></button>
+          <button class="l2" data-p="dev"><i class="st" data-s="dev"></i>Device Setting</button>
         </div>
       </div>
       <div class="pane main">
-        <div class="ph">Setting Item</div>
-        <div class="gridwrap"><table id="grid"><colgroup><col id="c1" style="width:45%"><col></colgroup><thead><tr><th>Item<i id="split"></i></th><th>Setting</th></tr></thead><tbody></tbody></table></div>
+        <div class="ph" style="display:flex;justify-content:space-between;align-items:center">Setting Item<button id="maptg" class="hide" style="height:22px;font-size:13px"></button></div>
+        <div class="gridwrap"><div id="dbub"></div><table id="dgrid" class="hide"></table><table id="grid"><colgroup><col id="c1" style="width:45%"><col></colgroup><thead><tr><th>Item<i id="split"></i></th><th>Setting</th></tr></thead><tbody></tbody></table></div>
         <div class="pane" id="exp"><div class="ph">Explanation</div><div id="expbody"></div></div>
         <div class="btns"><button id="check">Check</button><button id="restore">Restore the Default Settings</button><span class="sp"></span><button id="apply">Apply</button></div>
       </div>
@@ -141,6 +170,21 @@ th i{position:absolute;right:0;top:0;width:7px;height:100%;cursor:col-resize}
   </div>
 </div>
 </div>
+<dialog id="ldlg" aria-labelledby="ltitle">
+  <div class="dh"><span id="ltitle">Latch Range Setting</span><button id="lx" title="닫기" aria-label="닫기">✕</button></div>
+  <div class="ltabs"><button data-l="1">Latch (1)</button><button data-l="2">Latch (2)</button></div>
+  <div class="lwrap"><table id="ltb"></table></div>
+  <div id="lmsg" role="alert"></div>
+  <div id="lexp">Set device and range set in the latch (1) and latch (2).
+latch (1): 래치 클리어 조작으로 지워지는 범위.
+latch (2): 래치 클리어로 지워지지 않는 범위.
+
+[Device Type]
+latch (1): M, B, F, V, T, LT, ST, LST, C, LC, D, W
+latch (2): M, B, F, V, T, LT, ST, LST, C, LC, D, W, L, ZR(R)
+ZR은 Use Common File Register일 때만 설정 가능. B, W는 16진수로 입력.</div>
+  <div class="dbtn"><button id="lok">OK</button><button id="lcancel">Cancel</button></div>
+</dialog>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('plcspec2_'+k))??d}catch{return d}};
@@ -157,8 +201,92 @@ const C=[
 ['R120','1200K','0.98ns','40MB','가능',[40,110,4,1536],1600,1690]];
 const CAS={0:0,1:512,2:1024,4:2048,8:4096,16:8192};
 const USE=['Not Use','Use File Register of Each Program','Use Common File Register in All Programs'];
+// 기호, 이름, 진법, 로컬 가능, 래치1, 래치2
+const DV=[['X','Input',16],['Y','Output',16],['M','Internal Relay',10,1,1,1],['B','Link Relay',16,0,1,1],['SB','Link Special Relay',16],['F','Annunciator',10,0,1,1],['V','Edge Relay',10,1,1,1],['S','Step Relay',10],['T','Timer',10,1,1,1],['LT','Long Timer',10,1,1,1],['ST','Retentive Timer',10,1,1,1],['LST','Long Retentive Timer',10,1,1,1],['C','Counter',10,1,1,1],['LC','Long Counter',10,1,1,1],['D','Data Register',10,1,1,1],['W','Link Register',16,0,1,1],['SW','Link Special Register',16],['L','Latch Relay',10,0,0,1],['ZR','File Register',10,0,0,1]];
+const K=1024;
+function devDefs(n){const o={X:12*K,Y:12*K,M:12*K,B:8*K,SB:2*K,F:2*K,V:2*K,S:0,T:K,LT:K,ST:0,LST:0,C:512,LC:512,D:18*K,W:8*K,SW:2*K,L:8*K};if(/^R0[012]$/.test(n))Object.assign(o,{X:8*K,Y:8*K,M:8*K,T:2*K,LT:0,LC:0,C:K,D:12*K});return o}
+const fmt=n=>n&&n%K===0?n/K+'K':String(n);
+function parsePts(v){const m=/^(\d+(?:\.\d+)?)\s*(k?)$/i.exec(v||'0');if(!m)return null;const n=+m[1]*(m[2]?K:1);return Number.isInteger(n)?n:null}
+const num=(v,base)=>(base===16?/^[0-9a-f]+$/i:/^\d+$/).test(v)?parseInt(v,base):NaN;
+const txt=(n,base)=>n.toString(base).toUpperCase();
+const pointsOf=sym=>sym==='ZR'?(S.use===USE[2]?S.cap*K:0):S.pts[sym];
+function count(p){const g=k=>p[k]||0;const word=g('D')+g('W')+g('SW')+g('T')+g('ST')+g('C')+2*g('LC')+4*(g('LT')+g('LST'));
+  const bit=['X','Y','M','B','SB','F','V','S','L'].reduce((a,k)=>a+g(k),0)+2*(g('T')+g('ST')+g('C')+g('LC'));return{word,bit,total:word+bit/16}}
+const k1=n=>(n/K).toFixed(1)+'K';
+const rangeOK=(sym,a,b)=>{const base=DV.find(x=>x[0]===sym)[2],x=num(a,base),y=num(b,base);return x<=y&&y<pointsOf(sym)};
+function locPts(){const o={};for(const[sym,a]of Object.entries(S.loc))if(rangeOK(sym,a[0],a[1])){const base=DV.find(x=>x[0]===sym)[2];o[sym]=num(a[1],base)-num(a[0],base)+1}return o}
+const remain=()=>Math.max(0,info()[7]+CAS[S.cas]-S.dev-S.lab-S.lat-S.fsa);
+function devErrors(){
+  const e=[],t=count(S.pts).total,l=count(locPts()).total;
+  if(t>S.dev*K)e.push(`디바이스 점수 합계 ${k1(t)} Word가 Device Area Capacity ${S.dev}K보다 큼.`);
+  if(l>remain()*K)e.push(`Local Device 합계 ${k1(l)} Word가 남은 용량 ${remain()}K보다 큼.`);
+  for(const[sym,a]of Object.entries(S.loc))if(!rangeOK(sym,a[0],a[1]))e.push(`Local Device ${sym}: Start, End를 확인해야 함.`);
+  for(const n of[1,2])for(const r of S.latch[n])if(!rangeOK(r.dev,r.start,r.end)&&!(r.dev==='ZR'&&S.use!==USE[2]))e.push(`Latch(${n}) ${r.dev} ${r.start} to ${r.end}가 디바이스 점수를 벗어남.`);
+  return e;
+}
+function latchText(n,sym){const a=S.latch[n].filter(r=>r.dev===sym);if(a.length)return[a.map(r=>r.start+' to '+r.end).join(', '),false];
+  if(sym==='ZR'&&n===2&&pointsOf('ZR'))return['0 to '+(pointsOf('ZR')-1),false];return['No Setting',true]}
+function devGrid(){
+  const def=devDefs(S.cpu),lp=locPts(),a=count(S.pts),l=count(lp),ro='<td class="ro"></td>';
+  let h='<colgroup><col style="width:21%"><col style="width:7%"><col style="width:8%"><col style="width:13%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th rowspan="2">Item</th><th rowspan="2">Symbol</th><th colspan="2">Device</th><th colspan="3">Local Device</th><th rowspan="2">Latch (1)</th><th rowspan="2">Latch (2)</th></tr><tr><th>Points</th><th>Range</th><th>Start</th><th>End</th><th>Points</th></tr></thead><tbody>';
+  for(const[sym,name,base,loc,l1,l2]of DV){
+    const n=pointsOf(sym),fix=['X','Y','ZR'].includes(sym),lc=S.loc[sym]||['',''],badL=S.loc[sym]&&!rangeOK(sym,lc[0],lc[1]);
+    h+=`<tr data-d="${sym}"><td class="k" title="${name}">${name}</td><td class="k">${sym}</td>`;
+    h+=fix?`<td class="ro r">${fmt(n)}</td>`:`<td class="in pts ${n===def[sym]?'def':''}"><input data-id="p:${sym}" value="${fmt(n)}" aria-label="${sym} Points"></td>`;
+    h+=`<td class="ro">${n?'0 to '+txt(n-1,base):''}</td>`;
+    h+=loc?[0,1].map(i=>`<td class="in ${badL?'bad':''}"><input data-id="l:${sym}:${i}" value="${esc(lc[i])}" aria-label="${sym} Local ${i?'End':'Start'}"></td>`).join('')+`<td class="ro r">${lp[sym]?fmt(lp[sym]):''}</td>`:ro+ro+ro;
+    h+=[[1,l1],[2,l2]].map(([no,ok])=>{if(!ok)return ro;const[t,isDef]=latchText(no,sym),bad=S.latch[no].some(r=>r.dev===sym&&!rangeOK(sym,r.start,r.end));return`<td class="in ${bad?'bad':isDef?'def':''}"><button type="button" data-latch="${no}" data-sym="${sym}" title="${esc(t)}">${esc(t)}</button></td>`}).join('')+'</tr>';
+  }
+  const sum=(label,v,lv,bad)=>`<tr class="sum"><td class="k" colspan="2">${label}</td><td colspan="2" class="${bad?'bad':''}">${v}</td><td colspan="3">${lv}</td><td colspan="2"></td></tr>`;
+  h+=sum('Area Capacity',S.dev.toFixed(1)+'K Word','',false)+sum('Total Device',k1(a.total)+' Word',k1(l.total)+' Word',a.total>S.dev*K)+sum('Total Word Device',k1(a.word)+' Word',k1(l.word)+' Word')+sum('Total Bit Device',k1(a.bit)+' Bit',k1(l.bit)+' Bit');
+  $('#dgrid').innerHTML=h+'</tbody>';
+}
+function devExplain(){
+  const d=DV.find(x=>x[0]===row)||DV[2],[sym,name,base]=d;
+  const cost={T:'1점 = 1 Word + 2 Bit',ST:'1점 = 1 Word + 2 Bit',C:'1점 = 1 Word + 2 Bit',LC:'1점 = 2 Word + 2 Bit',LT:'1점 = 4 Word',LST:'1점 = 4 Word',D:'1점 = 1 Word',W:'1점 = 1 Word',SW:'1점 = 1 Word',ZR:'파일 저장 영역을 씀. 점수는 File Register Setting의 Capacity로 정함.'}[sym]||'16점 = 1 Word';
+  const fixed=sym==='X'||sym==='Y'?`\n점수 고정 (R00~R02는 8K, 그 외 12K).`:sym==='ZR'?'':`\n기본 점수: ${fmt(devDefs(S.cpu)[sym])}`;
+  return`${name} (${sym}). ${cost}${fixed}\n[Notation] ${base===16?'HEX':'DEC'}\n\nTotal Device = Word 합 + Bit 합 ÷ 16. 이 값이 Area Capacity(${S.dev}K) 이하여야 함.`;
+}
+function devGuide(){
+  const tot=S.dev+S.lab+S.lat+S.fsa,max2=info()[7]+CAS[S.cas];
+  const e=devErrors().concat(tot>max2?[`영역 합계가 ${tot-max2}K 초과함. Device/Label Memory Area Setting에서 다른 칸을 줄여야 함.`]:[],S.use===USE[2]&&S.cap>S.fsa?[`ZR ${S.cap}K가 파일 저장 영역 ${S.fsa}K보다 큼.`]:[]);if(!e.length)return;
+  const t=count(S.pts).total,need=Math.ceil(t/K),over=t>S.dev*K;
+  const how=over?`Points를 줄이거나, Device Area Capacity를 ${need}K 이상으로 늘림. 늘릴 때는 전체 합계도 확인.`:'빨간 칸의 범위나 설정값을 고침.';
+  $('#dbub').innerHTML=`<div class="bub" role="alert"><p class="bt">✕ ${esc(e[0])}</p><p>${how}</p><div class="fix">${over?`<button id="devfix">Device Area를 ${need}K로 늘리기</button>`:''}</div></div>`;
+  const b=$('#devfix');if(b){b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>{S.dev=need;document.activeElement?.blur();all()}}
+}
+// Latch Range Setting 창
+let ltab=1,draft,before,showMap=load('map',false);
+const LR=16,devList=n=>DV.filter(x=>x[n===1?4:5]).map(x=>x[0]).filter(x=>x!=='ZR'||S.use===USE[2]);
+function openLatch(n,sym){ltab=+n;draft={};for(const k of[1,2]){draft[k]=S.latch[k].map(r=>({...r}));while(draft[k].length<LR)draft[k].push({dev:'',start:'',end:''})}
+  const list=draft[ltab];if(sym&&!list.some(r=>r.dev===sym)){const i=list.findIndex(r=>!r.dev);if(i>=0)list[i]={dev:sym,start:'',end:'',pre:1}}
+  before=JSON.stringify(clean());latchTable();$('#lmsg').textContent='';$('#ldlg').showModal();
+  const i=list.findIndex(r=>r.dev===sym);$(`#ltb [data-c="${Math.max(i,0)}:start"]`)?.focus()}
+const clean=()=>{const o={};for(const k of[1,2])o[k]=draft[k].filter(r=>r.dev&&(r.start!==''||r.end!=='')).map(r=>({dev:r.dev,start:r.start,end:r.end}));return o};
+const rowPts=r=>{if(!r.dev)return'';const base=DV.find(x=>x[0]===r.dev)[2],a=num(r.start,base),b=num(r.end,base);return a<=b?b-a+1:''};
+function latchTable(){
+  $$('.ltabs button').forEach(b=>b.classList.toggle('on',+b.dataset.l===ltab));
+  $('#ltb').innerHTML='<colgroup><col style="width:8%"><col style="width:23%"><col style="width:23%"><col style="width:23%"><col style="width:23%"></colgroup><thead><tr><th>No.</th><th>Device</th><th>Points (Decimal)</th><th>Start</th><th>End</th></tr></thead><tbody>'
+   +draft[ltab].map((r,i)=>`<tr><td class="k">${i+1}</td><td class="in"><select data-c="${i}:dev" aria-label="Device ${i+1}"><option></option>${devList(ltab).map(x=>`<option${x===r.dev?' selected':''}>${x}</option>`).join('')}</select></td><td class="ro">${rowPts(r)}</td>`+['start','end'].map(c=>`<td class="in"><input data-c="${i}:${c}" value="${esc(r[c])}" aria-label="${c} ${i+1}"></td>`).join('')+'</tr>').join('')+'</tbody>';
+}
+$('#ltb').addEventListener('input',e=>{const[i,c]=e.target.dataset.c.split(':'),r=draft[ltab][i];r[c]=e.target.value.trim().toUpperCase();e.target.closest('tr').cells[2].textContent=rowPts(r);e.target.closest('tr').classList.remove('err')});
+$$('.ltabs button').forEach(b=>b.onclick=()=>{ltab=+b.dataset.l;latchTable();$('#lmsg').textContent=''});
+function closeLatch(){if(JSON.stringify(clean())!==before&&!confirm('바꾼 내용을 버리고 닫을까요?'))return;$('#ldlg').close()}
+$('#lx').onclick=$('#lcancel').onclick=closeLatch;
+$('#ldlg').addEventListener('cancel',e=>{e.preventDefault();closeLatch()});
+$('#lok').onclick=()=>{
+  const all2=[];for(const n of[1,2])for(const[i,r]of draft[n].entries()){
+    if(!r.dev||(r.start===''&&r.end===''))continue;const max=pointsOf(r.dev),base=DV.find(x=>x[0]===r.dev)[2];
+    let msg='';const a=num(r.start,base),b=num(r.end,base);
+    if(!(a<=b))msg='Start, End를 확인해야 함'+(base===16?' (16진수).':'.');
+    else if(b>=max)msg=max?`${r.dev}는 ${txt(max-1,base)}까지만 있음.`:`${r.dev} 점수가 0임.`;
+    else if(all2.some(x=>x.dev===r.dev&&a<=x.b&&b>=x.a))msg=`${r.dev} 범위가 다른 줄과 겹침.`;
+    if(msg){ltab=n;latchTable();$('#ltb tbody').rows[i].classList.add('err');$('#lmsg').textContent=`✕ Latch(${n}) ${i+1}번 줄: ${msg}`;return}
+    all2.push({dev:r.dev,a,b})}
+  S.latch=clean();$('#ldlg').close();all();
+};
 const info=()=>C.find(c=>c[0]===S.cpu);
-const defs=name=>{const a=C.find(c=>c[0]===name)[5];return{cpu:name,use:USE[2],cap:a[3],file:'ZR0',dev:a[0],lab:a[1],lat:a[2],fsa:a[3],cas:0}};
+const defs=name=>{const a=C.find(c=>c[0]===name)[5];return{pts:devDefs(name),loc:{},latch:{1:[],2:[]},cpu:name,use:USE[2],cap:a[3],file:'ZR0',dev:a[0],lab:a[1],lat:a[2],fsa:a[3],cas:0}};
 let S=Object.assign(defs('R04'),{cap:70},load('s',{})),page=load('page','file'),row='cap';
 const small=()=>/^R0[012]$/.test(S.cpu);
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -166,10 +294,12 @@ const zr=n=>n>=1?`ZR0 ~ ZR${n*1024-1}`:'-';
 
 const G={file:[
  ['File Register Setting'],['use','Use Or Not Setting',1],['cap','Capacity',2],['file','File Name',2],['range','사용 범위 (자동 계산)',2]],
-mem:[['Device/Label Memory Area Setting'],['cas','Extended SRAM Cassette',1],['dev','Device Area Capacity',1],['lab','Label Area Capacity',1],['lat','Latch Label Area Capacity',1],['fsa','File Storage Area Capacity',1],['sum','합계 / 전체 (자동 계산)',1]]};
+dev:[['Device Setting'],['x','Input Output Internal Relay Link Annunciator Edge Timer Counter Data Register Latch File Register',1]],
+mem:[['Device/Label Memory Area Setting'],['cas','Extended SRAM Cassette',1],['dev','Device Area Capacity',1],['lab','Label Area Capacity',1],['lat','Latch Label Area Capacity',1],['fsa','File Storage Area Capacity',1],['sum','합계 / 전체 (자동 계산)',1],['devset','Device Setting',1]]};
 
 function cell(k){
   const d=defs(S.cpu);
+  if(k==='devset')return'<td class="v"><button type="button" id="godev">&lt;Detailed Setting&gt;</button></td>';
   if(k==='use')return`<td class="v"><select data-k="use" class="${S.use===d.use?'':''}">${USE.map(u=>`<option${u===S.use?' selected':''}>${u}</option>`).join('')}</select></td>`;
   if(k==='range')return`<td class="v ro"><span>${S.use===USE[2]?zr(S.cap):'-'}</span></td>`;
   if(k==='sum'){const s=S.dev+S.lab+S.lat+S.fsa,t=info()[7]+CAS[S.cas];return`<td class="v ro"><span class="${s>t?'bad':''}">${s} K / ${t} K Word${s>t?' (초과)':` (남음 ${t-s} K)`}</span></td>`}
@@ -179,6 +309,10 @@ function cell(k){
   return`<td class="v"><div class="num ${S[k]===d[k]?'def':''}"><input type="number" min="0" data-k="${k}" value="${S[k]}" aria-label="${k}" style="color:inherit"> K Word</div></td>`;
 }
 function grid(){
+  const isDev=page==='dev';$('#grid').classList.toggle('hide',isDev);$('#dgrid').classList.toggle('hide',!isDev);$('#maptg').classList.toggle('hide',!isDev);
+  $('#map').classList.toggle('hide',isDev&&!showMap);$('#maptg').textContent=showMap?'메모리 그림 숨기기':'메모리 그림 보기';
+  $('#exp').style.flex=isDev?'0 0 130px':'';if(isDev){devGrid();$$('#items [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===page));return}
+  $('#dbub').innerHTML='';
   $('#grid tbody').innerHTML=G[page].map(r=>r.length===1?`<tr class="g"><td colspan="2">⊟ ${r[0]}</td></tr>`:`<tr data-r="${r[0]}" class="${r[0]===row?'on':''}"><td class="k d${r[2]}">${r[1]}</td>${cell(r[0])}</tr>`).join('');
   $$('#items [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===page));
 }
@@ -194,13 +328,15 @@ function explain(){
   lab:`글로벌, 로컬 라벨이 쓰는 칸. ${c[0]} 기본값 ${c[5][1]}K.\n라벨을 쓰는 프로그램은 0으로 줄이면 안 됨.`,
   lat:`래치로 지정한 라벨이 쓰는 칸. ${c[0]} 기본값 ${c[5][2]}K.`,
   fsa:`파일 레지스터가 들어가는 칸. ${c[0]} 기본값 ${c[5][3]}K, 최대 ${max}K.\n기본보다 늘리면 다른 칸을 줄여야 할 수 있음.`,
+  devset:`D, M 등 디바이스별 점수를 정함. <Detailed Setting>을 누름.`,
   sum:`네 칸의 합. 전체 ${c[7]+cs}K를 넘으면 안 됨. 남는 용량은 로컬 디바이스 영역이 됨.`};
-  $('#expbody').textContent=T[row];
+  $('#expbody').textContent=page==='dev'?devExplain():T[row];
 }
 function title(){const n=S.cpu+'CPU';$('#cpuname').textContent=n;$('#tabp').textContent=n+' CPU Parameter';$('#ttl').textContent=`PLC 사양정리 - [${n} ${view==='param'?'CPU Parameter':'사양표'}]`}
 let hidden='',fixes=[];
 function guide(){
-  $('#grid tr.tip')?.remove();
+  $('#grid tr.tip')?.remove();$('#dbub').innerHTML='';
+  if(page==='dev'){devGuide();return}
   const c=info(),max=c[6]+CAS[S.cas],total=c[7]+CAS[S.cas],sum=S.dev+S.lab+S.lat+S.fsa,use=S.use===USE[2];
   const sig=[page,S.cpu,S.cas,S.cap,S.dev,S.lab,S.lat,S.fsa,S.use].join();
   let key,what,how;fixes=[];
@@ -227,7 +363,7 @@ function live(){
   diagram();
   const bad=S.use===USE[2]&&S.cap>S.fsa,over=S.dev+S.lab+S.lat+S.fsa>info()[7]+CAS[S.cas];
   $$('#grid tr[data-r]').forEach(r=>r.classList.toggle('err',(bad&&(r.dataset.r==='cap'||r.dataset.r==='fsa'))||(over&&r.dataset.r==='sum')||(r.dataset.r==='fsa'&&S.fsa>info()[6]+CAS[S.cas])));
-  const err={file:bad,mem:over||S.fsa>info()[6]+CAS[S.cas]};
+  const err={dev:devErrors().length>0,file:bad,mem:over||S.fsa>info()[6]+CAS[S.cas]||devErrors().length>0};
   $$('.st').forEach(i=>{const n=err[i.dataset.s];i.classList.toggle('no',n);i.title=n?'에러':'정상';i.setAttribute('aria-label',i.title)});
   check();save('s',S);
 }
@@ -253,11 +389,12 @@ function diagram(){
    +`<fieldset><legend>Extension SRAM Cassette Information</legend><div class="sumline"><span>Extended SRAM Cassette</span><span>${S.cas}M Byte</span></div></fieldset>`;
 }
 function errors(){
+  const de=devErrors();
   const c=info(),cs=CAS[S.cas],max=c[6]+cs,t=c[7]+cs,e=[],s=S.dev+S.lab+S.lat+S.fsa;
   if(S.use===USE[2]){if(S.cap<1)e.push('Capacity는 1K 이상이어야 함.');if(S.cap>S.fsa)e.push(`Capacity ${S.cap}K가 File Storage Area ${S.fsa}K보다 큼.`+(S.cap<=max?' Device/Label Memory Area Setting에서 파일 저장 영역을 늘려야 함.':` ${c[0]} 최대는 ${max}K임.`))}
   if(S.fsa>max)e.push(`File Storage Area는 최대 ${max}K임.`);
   if(s>t)e.push(`영역 합계가 ${s-t}K 초과함. 라벨 영역 등을 줄여야 함.`);
-  return e;
+  return e.concat(de);
 }
 function check(){const e=errors();e.length?out(e.map(x=>'✕ Error: '+x).join('<br>'),'bad'):out(`✓ 정상. 사용 범위 ${S.use===USE[2]?zr(S.cap):'파일 레지스터 미사용'}`,'ok');return !e.length}
 $('#check').onclick=check;
@@ -266,7 +403,7 @@ $('#restore').onclick=()=>{S=defs(S.cpu);all()};
 $('#cpu').innerHTML=C.map(c=>`<option value="${c[0]}">${c[0]}CPU</option>`).join('');
 $('#cpu').value=S.cpu;
 $('#cpu').onchange=e=>{S=defs(e.target.value);all();};
-$('#items').onclick=e=>{const b=e.target.closest('[data-p]');if(b){page=b.dataset.p;row=page==='file'?'cap':'fsa';save('page',page);grid();explain();live()}};
+$('#items').onclick=e=>{const b=e.target.closest('[data-p]');if(b){page=b.dataset.p;row=page==='file'?'cap':page==='dev'?'M':'fsa';save('page',page);grid();explain();live()}};
 $('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase();$$('#items [data-p]').forEach(b=>{const hit=b.textContent.toLowerCase().includes(q)||G[b.dataset.p].some(r=>String(r[1]||r[0]).toLowerCase().includes(q));b.classList.toggle('hide',!!q&&!hit)})};
 
 function spec(){
@@ -289,6 +426,14 @@ $('#man').onclick=()=>{const u='https://dl.mitsubishielectric.com/dl/fa/document
 const sp=$('#split'),c1=$('#c1');if(load('col',0))c1.style.width=load('col',0)+'px';
 sp.onpointerdown=e=>{e.preventDefault();const x=e.clientX,w=sp.parentElement.offsetWidth;sp.setPointerCapture(e.pointerId);sp.onpointermove=ev=>{const n=Math.max(150,Math.min($('#grid').offsetWidth-150,w+(ev.clientX-x)/(z/100)));c1.style.width=n+'px';save('col',n)};sp.onpointerup=()=>sp.onpointermove=null};
 sp.ondblclick=()=>{c1.style.width='45%';save('col',0)};
+$('#grid tbody').addEventListener('click',e=>{if(e.target.closest('#godev')){page='dev';row='M';save('page',page);grid();explain();live()}});
+$('#maptg').onclick=()=>{showMap=!showMap;save('map',showMap);grid()};
+$('#dgrid').addEventListener('focusin',e=>{const tr=e.target.closest('tr[data-d]');if(tr){row=tr.dataset.d;explain()}});
+$('#dgrid').addEventListener('change',e=>{const el=e.target,id=el.dataset.id;if(!id)return;const[kind,sym,i]=id.split(':'),v=el.value.trim();
+  if(kind==='p'){const n=parsePts(v);if(n===null){out('점수는 숫자나 20K 형식으로 입력.','bad');el.value=fmt(S.pts[sym]);return}S.pts[sym]=n}
+  else{const a=S.loc[sym]||['',''];a[+i]=v;if(a[0]===''&&a[1]==='')delete S.loc[sym];else S.loc[sym]=a}
+  setTimeout(()=>{const f=document.activeElement?.dataset?.id;all();if(f)$(`#dgrid [data-id="${f}"]`)?.focus()})});
+$('#dgrid').addEventListener('click',e=>{const b=e.target.closest('[data-latch]');if(b)openLatch(b.dataset.latch,b.dataset.sym)});
 theme(load('theme','light'));zoom(z);all();show('param');
 </script>
 </body>
